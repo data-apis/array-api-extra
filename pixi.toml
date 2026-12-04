@@ -389,7 +389,7 @@ sparse = ">=0.19.3"
 mparray = ">=0.2.2"
 
 [feature.backends.target.unix.dependencies]
-jax = ">=0.12.0.1"
+jax = ">=0.12.1"
 
 # Backends that require a GPU host and a CUDA driver.
 [feature.cuda-backends]
