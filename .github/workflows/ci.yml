@@ -73,6 +73,7 @@ jobs:
         environment:
           - tests-py312
           - tests-py314
+          - tests-py315
           - tests-numpy1
           - tests-nogil
           - tests-backends
