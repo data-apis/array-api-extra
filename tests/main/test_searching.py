@@ -151,17 +151,42 @@ class TestSearchsorted:
         with pytest.raises(ValueError, match=message):
             _ = xpx_searchsorted(xp.asarray([1, 2]), xp.asarray([1, 2]), side="center")  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]
 
+    @pytest.mark.parametrize(
+        ("shape1", "shape2", "out_shape"),
+        [
+            ((3, 5), (2, 3, 4), (2, 3, 4)),  # x1 has fewer batch dims
+            ((2, 3, 5), (3, 4), (2, 3, 4)),  # x2 has fewer batch dims
+            ((1, 3, 5), (2, 1, 4), (2, 3, 4)),  # size-1 batch dims on both sides
+        ],
+    )
     @pytest.mark.parametrize("searchsorted", [xpx_searchsorted, _funcs_searchsorted])
     def test_broadcast_batch_shapes(
-        self, xp: ArrayNamespace, searchsorted: Callable[..., Array]
+        self,
+        xp: ArrayNamespace,
+        shape1: tuple[int, ...],
+        shape2: tuple[int, ...],
+        out_shape: tuple[int, ...],
+        searchsorted: Callable[..., Array],
     ):
-        x1 = np.asarray([[1, 2, 3], [2, 3, 4]], dtype=np.float64)
-        x2 = np.asarray([1.5, 3.5])
+        rng = np.random.default_rng(3547298)
+        x1 = np.sort(rng.integers(5, size=shape1), axis=-1).astype(np.float64)
+        x2 = rng.integers(-1, 6, size=shape2).astype(np.float64)
         ref = xp.asarray(xp_searchsorted(x1, x2, side="left", xp=np))
 
         out = searchsorted(xp.asarray(x1), xp.asarray(x2), xp=xp)
 
+        assert ref.shape == out_shape
+        assert out.shape == out_shape
         assert_equal(out, ref)
+
+    @pytest.mark.parametrize("searchsorted", [xpx_searchsorted, _funcs_searchsorted])
+    def test_broadcast_batch_shapes_invalid(
+        self, xp: ArrayNamespace, searchsorted: Callable[..., Array]
+    ):
+        with pytest.raises(ValueError, match="cannot be broadcast"):
+            _ = searchsorted(xp.zeros((2, 5)), xp.zeros((3, 4)), xp=xp)
+        with pytest.raises(ValueError, match="at least one dimension"):
+            _ = searchsorted(xp.zeros((2, 5)), xp.asarray(1.0), xp=xp)
 
     @pytest.mark.parametrize("side", ["left", "right"])
     @pytest.mark.parametrize("ties", [False, True])
