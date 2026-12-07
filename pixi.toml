@@ -130,7 +130,7 @@ numpydoc = ">=1.11.0"
 array-api-strict = ">=2.6.1"
 numpy = ">=2.1.3"
 hypothesis = ">=6.170.12"
-dask-core = ">=2026.8.0"  # No distributed, tornado, etc.
+dask-core = ">=2026.11.0"  # No distributed, tornado, etc.
 dprint = ">=0.50.0"
 lefthook = ">=2.2.2"
 ruff = ">=0.17.6"
@@ -338,7 +338,7 @@ myst-parser = ">=5.2.0"
 sphinx-copybutton = ">=0.5.2"
 sphinx-autodoc-typehints = ">=3.11.1"
 # Needed to import parsed modules with autodoc
-dask-core = ">=2026.8.0"  # No distributed, tornado, etc.
+dask-core = ">=2026.11.0"  # No distributed, tornado, etc.
 pytest = ">=9.2.0"
 typing-extensions = ">=4.16.0"
 numpy = ">=2.1.3"
@@ -399,7 +399,7 @@ scipy = "1.16.*"  # compatible with the pinned numpy version
 # Note: JAX and PyTorch will install CPU variants.
 [feature.backends.dependencies]
 pytorch = ">=2.14.1"
-dask-core = ">=2026.8.0"  # No distributed, tornado, etc.
+dask-core = ">=2026.11.0"  # No distributed, tornado, etc.
 sparse = ">=0.19.3"
 mparray = ">=0.2.2"
 
@@ -421,7 +421,7 @@ jaxlib = ">=0.12.0.1"
 [feature.nogil.dependencies]
 pytest-run-parallel = ">=0.10.0"
 numpy = ">=2.3.5"
-dask-core = ">=2026.8.0"  # No distributed, tornado, etc.
+dask-core = ">=2026.11.0"  # No distributed, tornado, etc.
 # sparse = ">=0.19.1"  # flaky, see data-apis/array-api-extra#900
 # pytorch = "*"  # Not available on Python 3.15t yet
 # jax = "*"  # waiting for conda-forge/jaxlib-feedstock#351
