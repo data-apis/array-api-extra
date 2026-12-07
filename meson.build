@@ -1,6 +1,6 @@
 project(
   'array-api-extra',
-  version: '0.12.0.dev0'
+  version: '0.12.0'
 )
 
 py = import('python').find_installation()
