@@ -323,8 +323,9 @@ as elements and preceding axes as batch (or “loop”) dimensions.</p>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>x1</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></span>) – Input array. Should have a real-valued data type. Must be sorted in ascending
 order along the last axis.</p></li>
-<li><p><strong>x2</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></span>) – Array containing search values. Should have a real-valued data type. Must have
-the same shape as <code class="docutils literal notranslate"><span class="pre">x1</span></code> except along the last axis.</p></li>
+<li><p><strong>x2</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></span>) – Array containing search values. Should have a real-valued data type. If <code class="docutils literal notranslate"><span class="pre">x1</span></code>
+has more than one dimension, <code class="docutils literal notranslate"><span class="pre">x2</span></code> must have at least one dimension, and its
+batch dimensions must be broadcast-compatible with those of <code class="docutils literal notranslate"><span class="pre">x1</span></code>.</p></li>
 <li><p><strong>side</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Literal" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Literal</span></code></a>[<code class="docutils literal notranslate"><span class="pre">'left'</span></code>, <code class="docutils literal notranslate"><span class="pre">'right'</span></code>]</span>) – Argument controlling which index is returned if an element of <code class="docutils literal notranslate"><span class="pre">x2</span></code> is equal to
 one or more elements of <code class="docutils literal notranslate"><span class="pre">x1</span></code>: <code class="docutils literal notranslate"><span class="pre">'left'</span></code> returns the index of the first of
 these elements; <code class="docutils literal notranslate"><span class="pre">'right'</span></code> returns the next index after the last of these
@@ -333,7 +334,9 @@ elements. Default: <code class="docutils literal notranslate"><span class="pre">
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><strong>Array</strong> – An array of indices with the same shape as <code class="docutils literal notranslate"><span class="pre">x2</span></code>.</p>
+<dd class="field-even"><p><strong>Array</strong> – An array of indices. Its batch dimensions are the broadcast of the batch
+dimensions of <code class="docutils literal notranslate"><span class="pre">x1</span></code> and <code class="docutils literal notranslate"><span class="pre">x2</span></code>, and its last dimension matches that of
+<code class="docutils literal notranslate"><span class="pre">x2</span></code>. If <code class="docutils literal notranslate"><span class="pre">x1</span></code> is one-dimensional, it has the same shape as <code class="docutils literal notranslate"><span class="pre">x2</span></code>.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></span></p>
@@ -357,6 +360,12 @@ elements. Default: <code class="docutils literal notranslate"><span class="pre">
 <span class="gp">&gt;&gt;&gt; </span><span class="n">xpx</span><span class="o">.</span><span class="n">searchsorted</span><span class="p">(</span><span class="n">x1</span><span class="p">,</span> <span class="n">x2</span><span class="p">,</span> <span class="n">xp</span><span class="o">=</span><span class="n">xp</span><span class="p">)</span>
 <span class="go">Array([[1, 3],</span>
 <span class="go">       [2, 4]], dtype=array_api_strict.int64)</span>
+</pre></div>
+</div>
+<p>Batch dimensions of <code class="docutils literal notranslate"><span class="pre">x1</span></code> and <code class="docutils literal notranslate"><span class="pre">x2</span></code> are broadcast against each other.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">xpx</span><span class="o">.</span><span class="n">searchsorted</span><span class="p">(</span><span class="n">x1</span><span class="p">,</span> <span class="n">xp</span><span class="o">.</span><span class="n">asarray</span><span class="p">([</span><span class="mf">2.5</span><span class="p">,</span> <span class="mf">6.5</span><span class="p">]),</span> <span class="n">xp</span><span class="o">=</span><span class="n">xp</span><span class="p">)</span>
+<span class="go">Array([[2, 4],</span>
+<span class="go">       [0, 2]], dtype=array_api_strict.int64)</span>
 </pre></div>
 </div>
 </dd></dl>
