@@ -129,7 +129,7 @@ numpydoc = ">=1.11.0"
 # import dependencies for typechecking:
 array-api-strict = ">=2.6.1"
 numpy = ">=2.1.3"
-hypothesis = ">=6.170.12"
+hypothesis = ">=6.170.17"
 dask-core = ">=2026.11.0"  # No distributed, tornado, etc.
 dprint = ">=0.50.0"
 lefthook = ">=2.2.2"
@@ -243,7 +243,7 @@ lint = {
 [feature.tests.dependencies]
 pytest = ">=9.2.0"
 pytest-cov = ">=7.1.0"
-hypothesis = ">=6.155.7"  # waiting for https://github.com/conda-forge/hypothesis-feedstock/pull/1273
+hypothesis = ">=6.170.17"  # waiting for https://github.com/conda-forge/hypothesis-feedstock/pull/1273
 array-api-strict = ">=2.6.1"
 numpy = ">=1.22.0"
 scipy = ">=1.15.2"
