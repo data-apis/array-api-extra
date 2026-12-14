@@ -1052,7 +1052,7 @@ def yield_namespaces(include_numpy_namespaces: bool = True) -> Generator[str]:
     str
         The name of the Array API namespace.
     """
-    _NUMPY_NAMESPACE_NAMES = {"numpy", "sklearn.externals.array_api_compat.numpy"}
+    _NUMPY_NAMESPACE_NAMES = {"numpy", "array_api_compat.numpy"}
     for array_namespace in [
         # The following is used to test the array_api_compat wrapper when
         # array_api_dispatch is enabled: in particular, the arrays used in the
