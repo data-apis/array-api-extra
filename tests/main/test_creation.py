@@ -103,6 +103,18 @@ class TestOneHot:
         y = one_hot(x, 3)
         assert get_device(y) == device
 
+    @pytest.mark.parametrize("dtype", ["complex64", "complex128"])
+    def test_complex_dtype(self, xp: ArrayNamespace, dtype: str):
+        dt = getattr(xp, dtype)
+        x = xp.asarray([0, 1, 2], dtype=xp.int32)
+        actual = one_hot(x, 3, dtype=dt)
+        expected = xp.asarray(
+            [[1, 0, 0], [0, 1, 0], [0, 0, 1]],
+            dtype=dt,
+        )
+        assert actual.dtype == dt
+        assert_equal(actual, expected)
+
 
 @pytest.mark.skip_xp_backend(
     Backend.SPARSE, reason="read-only backend without .at support"
@@ -172,3 +184,30 @@ class TestCreateDiagonal:
         x = xp.asarray([1, 2])
         y = create_diagonal(x, xp=xp)
         assert_equal(y, xp.asarray([[1, 0], [0, 2]]))
+
+    @pytest.mark.parametrize("dtype", ["complex64", "complex128"])
+    @pytest.mark.parametrize("offset", [0, 1, -1])
+    def test_complex(self, xp: ArrayNamespace, dtype: str, offset: int):
+        dt = getattr(xp, dtype)
+        vals = xp.asarray([1 + 2j, 3 - 4j, 5j], dtype=dt)
+        actual = create_diagonal(vals, offset=offset)
+        n = 3 + abs(offset)
+        expected = xp.zeros((n, n), dtype=dt)
+        row_off = max(0, -offset)
+        col_off = max(0, offset)
+        for k in range(3):
+            expected = at(expected)[k + row_off, k + col_off].set(vals[k])
+        assert actual.dtype == dt
+        assert_equal(actual, expected)
+
+    @pytest.mark.parametrize("dtype", ["complex64", "complex128"])
+    def test_complex_nd(self, xp: ArrayNamespace, dtype: str):
+        dt = getattr(xp, dtype)
+        vals = xp.asarray([[1 + 2j, 3 - 4j, 5j], [-6 + 7j, 8j, 9 - 1j]], dtype=dt)
+        actual = create_diagonal(vals, offset=1)
+        expected = xp.zeros((2, 4, 4), dtype=dt)
+        for b in range(2):
+            for k in range(3):
+                expected = at(expected)[b, k, k + 1].set(vals[b, k])
+        assert actual.dtype == dt
+        assert_equal(actual, expected)
