@@ -131,6 +131,38 @@ class TestApplyWhere:
         assert_equal(actual, xp.asarray([100, 12]))
         assert_equal(fill_value, xp.asarray([100, 200]))
 
+    @pytest.mark.parametrize("dtype", ["complex64", "complex128"])
+    def test_complex(self, xp: ArrayNamespace, dtype: str):
+        dt = getattr(xp, dtype)
+        x = xp.asarray([1 + 2j, 3 - 4j, 5 + 0j, -6j], dtype=dt)
+        y = xp.asarray([0.5 - 1j, -2 + 3j, 1 + 1j, 2 - 2j], dtype=dt)
+        cond = xp.asarray([True, False, True, False])
+
+        actual = apply_where(cond, (x, y), lambda a, b: a + b, lambda a, b: a - b)
+        expected = xp.where(cond, x + y, x - y)
+        assert actual.dtype == dt
+        assert_close(actual, expected)
+
+    @pytest.mark.parametrize("dtype", ["complex64", "complex128"])
+    def test_complex_fill_value(self, xp: ArrayNamespace, dtype: str):
+        dt = getattr(xp, dtype)
+        x = xp.asarray([1 + 2j, 3 - 4j, -5j, 6 + 1j], dtype=dt)
+        cond = xp.asarray([True, False, True, False])
+
+        fill_arr = xp.asarray([2 - 3j, 4 + 5j, -6j, 7 + 0j], dtype=dt)
+        actual_arr = apply_where(cond, x, lambda a: a * 2, fill_value=fill_arr)
+        assert actual_arr.dtype == dt
+        assert_close(actual_arr, xp.where(cond, x * 2, fill_arr))
+
+        fill_scalar = complex(2, -3)
+        actual_scalar = apply_where(cond, x, lambda a: a * 2, fill_value=fill_scalar)
+        expected_dtype = xp.result_type(x, fill_scalar)
+        expected_scalar = xp.asarray(
+            [2 + 4j, 2 - 3j, -10j, 2 - 3j], dtype=expected_dtype
+        )
+        assert actual_scalar.dtype == expected_dtype
+        assert_close(actual_scalar, expected_scalar)
+
     @pytest.mark.skip_xp_backend(
         Backend.ARRAY_API_STRICTEST,
         reason="no boolean indexing -> run everywhere",
