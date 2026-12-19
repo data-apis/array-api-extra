@@ -266,7 +266,7 @@ environments:
       - conda: https://prefix.dev/conda-forge/linux-64/icu-79.1-py314hb486520_0.conda
       - conda: https://prefix.dev/conda-forge/linux-64/jaxlib-0.12.1-cpu_py315h36255c5_3.conda
       - conda: https://prefix.dev/conda-forge/linux-64/ld_impl_linux-64-2.46.1-default_hbd61a6d_103.conda
-      - conda: https://prefix.dev/conda-forge/linux-64/lefthook-2.2.4-hfc2019e_0.conda
+      - conda: https://prefix.dev/conda-forge/linux-64/lefthook-2.3.2-hfc2019e_0.conda
       - conda: https://prefix.dev/conda-forge/linux-64/libabseil-20260817.0-cxx17_hbb87c76_2.conda
       - conda: https://prefix.dev/conda-forge/linux-64/libblas-3.11.0-12_h5875eb1_mkl.conda
       - conda: https://prefix.dev/conda-forge/linux-64/libbrotlicommon-1.2.1-h39a168f_1.conda
@@ -465,7 +465,7 @@ environments:
       - conda: https://prefix.dev/conda-forge/linux-64/icu-79.1-py314hb486520_0.conda
       - conda: https://prefix.dev/conda-forge/linux-64/jaxlib-0.12.1-cpu_py315h36255c5_3.conda
       - conda: https://prefix.dev/conda-forge/linux-64/ld_impl_linux-64-2.46.1-default_hbd61a6d_103.conda
-      - conda: https://prefix.dev/conda-forge/linux-64/lefthook-2.2.4-hfc2019e_0.conda
+      - conda: https://prefix.dev/conda-forge/linux-64/lefthook-2.3.2-hfc2019e_0.conda
       - conda: https://prefix.dev/conda-forge/linux-64/libabseil-20260817.0-cxx17_hbb87c76_2.conda
       - conda: https://prefix.dev/conda-forge/linux-64/libblas-3.11.0-12_h5875eb1_mkl.conda
       - conda: https://prefix.dev/conda-forge/linux-64/libbrotlicommon-1.2.1-h39a168f_1.conda
@@ -663,7 +663,7 @@ environments:
       - conda: https://prefix.dev/conda-forge/linux-aarch64/icu-79.1-py313h6ffeb17_0.conda
       - conda: https://prefix.dev/conda-forge/linux-aarch64/jaxlib-0.12.1-cpu_py315heb5c16c_3.conda
       - conda: https://prefix.dev/conda-forge/linux-aarch64/ld_impl_linux-aarch64-2.46.1-default_h1979696_103.conda
-      - conda: https://prefix.dev/conda-forge/linux-aarch64/lefthook-2.2.4-h22914b5_0.conda
+      - conda: https://prefix.dev/conda-forge/linux-aarch64/lefthook-2.3.2-h22914b5_0.conda
       - conda: https://prefix.dev/conda-forge/linux-aarch64/libabseil-20260817.0-cxx17_hf13fea9_2.conda
       - conda: https://prefix.dev/conda-forge/linux-aarch64/libblas-3.11.0-12_haddc8a3_openblas.conda
       - conda: https://prefix.dev/conda-forge/linux-aarch64/libbrotlicommon-1.2.1-h384ecca_1.conda
@@ -965,7 +965,7 @@ environments:
       - conda: https://prefix.dev/conda-forge/osx-64/hypothesis-6.170.24-py311he52214c_0.conda
       - conda: https://prefix.dev/conda-forge/osx-64/icu-79.1-py314h75928e5_0.conda
       - conda: https://prefix.dev/conda-forge/osx-64/jaxlib-0.12.1-cpu_py315h53a68e1_3.conda
-      - conda: https://prefix.dev/conda-forge/osx-64/lefthook-2.2.4-h3216ee2_0.conda
+      - conda: https://prefix.dev/conda-forge/osx-64/lefthook-2.3.2-h3216ee2_0.conda
       - conda: https://prefix.dev/conda-forge/osx-64/libabseil-20260817.0-cxx17_h76dead1_2.conda
       - conda: https://prefix.dev/conda-forge/osx-64/libblas-3.9.0-20_osx64_mkl.conda
       - conda: https://prefix.dev/conda-forge/osx-64/libbrotlicommon-1.2.1-he0616a4_1.conda
@@ -1158,7 +1158,7 @@ environments:
       - conda: https://prefix.dev/conda-forge/osx-arm64/hypothesis-6.170.24-py311h10e65d4_0.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/icu-79.1-py311h7f96da7_0.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/jaxlib-0.12.1-cpu_py315h81c44ab_3.conda
-      - conda: https://prefix.dev/conda-forge/osx-arm64/lefthook-2.2.4-h2ef8fd1_0.conda
+      - conda: https://prefix.dev/conda-forge/osx-arm64/lefthook-2.3.2-h2ef8fd1_0.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/libabseil-20260817.0-cxx17_h08226d7_2.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/libblas-3.11.0-12_h51639a9_openblas.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/libbrotlicommon-1.2.1-h1dcdb26_1.conda
@@ -1335,7 +1335,7 @@ environments:
       - conda: https://prefix.dev/conda-forge/win-64/fmt-12.1.0-h1ced75a_1.conda
       - conda: https://prefix.dev/conda-forge/win-64/hypothesis-6.170.24-py311h5fa805c_0.conda
       - conda: https://prefix.dev/conda-forge/win-64/icu-79.1-h5112557_0.conda
-      - conda: https://prefix.dev/conda-forge/win-64/lefthook-2.2.4-h11686cb_0.conda
+      - conda: https://prefix.dev/conda-forge/win-64/lefthook-2.3.2-h11686cb_0.conda
       - conda: https://prefix.dev/conda-forge/win-64/libabseil-20260817.0-cxx17_h45f70d9_2.conda
       - conda: https://prefix.dev/conda-forge/win-64/libblas-3.11.0-12_h8455456_mkl.conda
       - conda: https://prefix.dev/conda-forge/win-64/libcblas-3.11.0-12_h2a3cdd5_mkl.conda
@@ -1505,7 +1505,7 @@ environments:
       - conda: https://prefix.dev/conda-forge/win-64/fmt-12.1.0-h1ced75a_1.conda
       - conda: https://prefix.dev/conda-forge/win-64/hypothesis-6.170.24-py311h5fa805c_0.conda
       - conda: https://prefix.dev/conda-forge/win-64/icu-79.1-h5112557_0.conda
-      - conda: https://prefix.dev/conda-forge/win-64/lefthook-2.2.4-h11686cb_0.conda
+      - conda: https://prefix.dev/conda-forge/win-64/lefthook-2.3.2-h11686cb_0.conda
       - conda: https://prefix.dev/conda-forge/win-64/libabseil-20260817.0-cxx17_h45f70d9_2.conda
       - conda: https://prefix.dev/conda-forge/win-64/libblas-3.11.0-12_h8455456_mkl.conda
       - conda: https://prefix.dev/conda-forge/win-64/libcblas-3.11.0-12_h2a3cdd5_mkl.conda
@@ -1584,7 +1584,7 @@ environments:
       - conda: https://prefix.dev/conda-forge/linux-64/icu-79.1-py314hb486520_0.conda
       - conda: https://prefix.dev/conda-forge/linux-64/jaxlib-0.12.1-cpu_py314h4077043_3.conda
       - conda: https://prefix.dev/conda-forge/linux-64/ld_impl_linux-64-2.46.1-default_hbd61a6d_103.conda
-      - conda: https://prefix.dev/conda-forge/linux-64/lefthook-2.2.4-hfc2019e_0.conda
+      - conda: https://prefix.dev/conda-forge/linux-64/lefthook-2.3.2-hfc2019e_0.conda
       - conda: https://prefix.dev/conda-forge/linux-64/libabseil-20260817.0-cxx17_hbb87c76_2.conda
       - conda: https://prefix.dev/conda-forge/linux-64/libblas-3.11.0-12_h5875eb1_mkl.conda
       - conda: https://prefix.dev/conda-forge/linux-64/libbrotlicommon-1.2.1-h39a168f_1.conda
@@ -1902,7 +1902,7 @@ environments:
       - conda: https://prefix.dev/conda-forge/win-64/fmt-12.1.0-h1ced75a_1.conda
       - conda: https://prefix.dev/conda-forge/win-64/hypothesis-6.170.24-py311h5fa805c_0.conda
       - conda: https://prefix.dev/conda-forge/win-64/icu-79.1-h5112557_0.conda
-      - conda: https://prefix.dev/conda-forge/win-64/lefthook-2.2.4-h11686cb_0.conda
+      - conda: https://prefix.dev/conda-forge/win-64/lefthook-2.3.2-h11686cb_0.conda
       - conda: https://prefix.dev/conda-forge/win-64/libabseil-20260817.0-cxx17_h45f70d9_2.conda
       - conda: https://prefix.dev/conda-forge/win-64/libblas-3.11.0-12_h8455456_mkl.conda
       - conda: https://prefix.dev/conda-forge/win-64/libcblas-3.11.0-12_h2a3cdd5_mkl.conda
@@ -2617,7 +2617,7 @@ environments:
       - conda: https://prefix.dev/conda-forge/linux-64/hypothesis-6.170.24-py311hf77984d_0.conda
       - conda: https://prefix.dev/conda-forge/linux-64/icu-79.1-py314hb486520_0.conda
       - conda: https://prefix.dev/conda-forge/linux-64/ld_impl_linux-64-2.46.1-default_hbd61a6d_103.conda
-      - conda: https://prefix.dev/conda-forge/linux-64/lefthook-2.2.4-hfc2019e_0.conda
+      - conda: https://prefix.dev/conda-forge/linux-64/lefthook-2.3.2-hfc2019e_0.conda
       - conda: https://prefix.dev/conda-forge/linux-64/libabseil-20260817.0-cxx17_hbb87c76_2.conda
       - conda: https://prefix.dev/conda-forge/linux-64/libblas-3.11.0-12_h4a7cf45_openblas.conda
       - conda: https://prefix.dev/conda-forge/linux-64/libbrotlicommon-1.2.1-h39a168f_1.conda
@@ -2746,7 +2746,7 @@ environments:
       - conda: https://prefix.dev/conda-forge/linux-64/hypothesis-6.170.24-py311hf77984d_0.conda
       - conda: https://prefix.dev/conda-forge/linux-64/icu-79.1-py314hb486520_0.conda
       - conda: https://prefix.dev/conda-forge/linux-64/ld_impl_linux-64-2.46.1-default_hbd61a6d_103.conda
-      - conda: https://prefix.dev/conda-forge/linux-64/lefthook-2.2.4-hfc2019e_0.conda
+      - conda: https://prefix.dev/conda-forge/linux-64/lefthook-2.3.2-hfc2019e_0.conda
       - conda: https://prefix.dev/conda-forge/linux-64/libabseil-20260817.0-cxx17_hbb87c76_2.conda
       - conda: https://prefix.dev/conda-forge/linux-64/libblas-3.11.0-12_h4a7cf45_openblas.conda
       - conda: https://prefix.dev/conda-forge/linux-64/libbrotlicommon-1.2.1-h39a168f_1.conda
@@ -2874,7 +2874,7 @@ environments:
       - conda: https://prefix.dev/conda-forge/linux-aarch64/hypothesis-6.170.24-py311h8ca180e_0.conda
       - conda: https://prefix.dev/conda-forge/linux-aarch64/icu-79.1-py313h6ffeb17_0.conda
       - conda: https://prefix.dev/conda-forge/linux-aarch64/ld_impl_linux-aarch64-2.46.1-default_h1979696_103.conda
-      - conda: https://prefix.dev/conda-forge/linux-aarch64/lefthook-2.2.4-h22914b5_0.conda
+      - conda: https://prefix.dev/conda-forge/linux-aarch64/lefthook-2.3.2-h22914b5_0.conda
       - conda: https://prefix.dev/conda-forge/linux-aarch64/libabseil-20260817.0-cxx17_hf13fea9_2.conda
       - conda: https://prefix.dev/conda-forge/linux-aarch64/libblas-3.11.0-12_haddc8a3_openblas.conda
       - conda: https://prefix.dev/conda-forge/linux-aarch64/libbrotlicommon-1.2.1-h384ecca_1.conda
@@ -3072,7 +3072,7 @@ environments:
       - conda: https://prefix.dev/conda-forge/osx-64/gmp-6.3.0-h65442b7_3.conda
       - conda: https://prefix.dev/conda-forge/osx-64/hypothesis-6.170.24-py311he52214c_0.conda
       - conda: https://prefix.dev/conda-forge/osx-64/icu-79.1-py314h75928e5_0.conda
-      - conda: https://prefix.dev/conda-forge/osx-64/lefthook-2.2.4-h3216ee2_0.conda
+      - conda: https://prefix.dev/conda-forge/osx-64/lefthook-2.3.2-h3216ee2_0.conda
       - conda: https://prefix.dev/conda-forge/osx-64/libabseil-20260817.0-cxx17_h76dead1_2.conda
       - conda: https://prefix.dev/conda-forge/osx-64/libblas-3.11.0-12_he492b99_openblas.conda
       - conda: https://prefix.dev/conda-forge/osx-64/libbrotlicommon-1.2.1-he0616a4_1.conda
@@ -3198,7 +3198,7 @@ environments:
       - conda: https://prefix.dev/conda-forge/osx-arm64/gmp-6.3.0-hf5e55b1_3.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/hypothesis-6.170.24-py311h10e65d4_0.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/icu-79.1-py311h7f96da7_0.conda
-      - conda: https://prefix.dev/conda-forge/osx-arm64/lefthook-2.2.4-h2ef8fd1_0.conda
+      - conda: https://prefix.dev/conda-forge/osx-arm64/lefthook-2.3.2-h2ef8fd1_0.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/libabseil-20260817.0-cxx17_h08226d7_2.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/libblas-3.11.0-12_h51639a9_openblas.conda
       - conda: https://prefix.dev/conda-forge/osx-arm64/libbrotlicommon-1.2.1-h1dcdb26_1.conda
@@ -3321,7 +3321,7 @@ environments:
       - conda: https://prefix.dev/conda-forge/win-64/dprint-0.50.0-h63977a8_0.conda
       - conda: https://prefix.dev/conda-forge/win-64/hypothesis-6.170.24-py311h5fa805c_0.conda
       - conda: https://prefix.dev/conda-forge/win-64/icu-79.1-h5112557_0.conda
-      - conda: https://prefix.dev/conda-forge/win-64/lefthook-2.2.4-h11686cb_0.conda
+      - conda: https://prefix.dev/conda-forge/win-64/lefthook-2.3.2-h11686cb_0.conda
       - conda: https://prefix.dev/conda-forge/win-64/libblas-3.11.0-12_h8455456_mkl.conda
       - conda: https://prefix.dev/conda-forge/win-64/libcblas-3.11.0-12_h2a3cdd5_mkl.conda
       - conda: https://prefix.dev/conda-forge/win-64/libexpat-2.11.0-h5461014_0.conda
@@ -3441,7 +3441,7 @@ environments:
       - conda: https://prefix.dev/conda-forge/win-64/dprint-0.50.0-h63977a8_0.conda
       - conda: https://prefix.dev/conda-forge/win-64/hypothesis-6.170.24-py311h5fa805c_0.conda
       - conda: https://prefix.dev/conda-forge/win-64/icu-79.1-h5112557_0.conda
-      - conda: https://prefix.dev/conda-forge/win-64/lefthook-2.2.4-h11686cb_0.conda
+      - conda: https://prefix.dev/conda-forge/win-64/lefthook-2.3.2-h11686cb_0.conda
       - conda: https://prefix.dev/conda-forge/win-64/libblas-3.11.0-12_h8455456_mkl.conda
       - conda: https://prefix.dev/conda-forge/win-64/libcblas-3.11.0-12_h2a3cdd5_mkl.conda
       - conda: https://prefix.dev/conda-forge/win-64/libexpat-2.11.0-h5461014_0.conda
@@ -9131,14 +9131,14 @@ packages:
   run_exports: {}
   size: 742109
   timestamp: 1791565468810
-- conda: https://prefix.dev/conda-forge/linux-64/lefthook-2.2.4-hfc2019e_0.conda
-  sha256: ff012acfe65742fe456342f2425ddf1efde61512999a17587f162f94f9250386
-  md5: ed040815b740a3af0323a944237b3624
+- conda: https://prefix.dev/conda-forge/linux-64/lefthook-2.3.2-hfc2019e_0.conda
+  sha256: 14d432ac025eea1d5128c32d33d2dac31752a03ab8806ad79ed3dc086b4806fe
+  md5: 6ed67e8b4ecc49c85b2b6e24fcd1eb3e
   license: MIT
   license_family: MIT
   run_exports: {}
-  size: 5482284
-  timestamp: 1795721173056
+  size: 5538281
+  timestamp: 1796691000152
 - conda: https://prefix.dev/conda-forge/linux-64/libabseil-20260817.0-cxx17_hbb87c76_2.conda
   sha256: 478f0a05d1310dbf9e9a1887aeb482ebc0cb8fbe4ca9e206aec11479c0da89f9
   md5: f5add7cc38cf92a18783b41396f18df5
@@ -11743,14 +11743,14 @@ packages:
   run_exports: {}
   size: 905349
   timestamp: 1791565559147
-- conda: https://prefix.dev/conda-forge/linux-aarch64/lefthook-2.2.4-h22914b5_0.conda
-  sha256: b5f26efafd83296b7040734f0daa6fe7473bd41784697da79828739ef63aafb6
-  md5: 2176c2deac6b8f8ad89b6e4b70f648b5
+- conda: https://prefix.dev/conda-forge/linux-aarch64/lefthook-2.3.2-h22914b5_0.conda
+  sha256: ea9594d1909020b762cd3542b59ca41bc52f24b65dda2eefe8b4698622aa3af3
+  md5: 21500a8f23d2fb82aa4ec538f4c841c3
   license: MIT
   license_family: MIT
   run_exports: {}
-  size: 4913704
-  timestamp: 1795721174124
+  size: 4967475
+  timestamp: 1796691004481
 - conda: https://prefix.dev/conda-forge/linux-aarch64/libabseil-20260817.0-cxx17_hf13fea9_2.conda
   sha256: 14b222b4362c27980d85caa4750daadaaeecfc7d81f7f71d569f35f04e48f2bc
   md5: 6cb3abde6b375902a171af7e23afa4f7
@@ -15385,16 +15385,16 @@ packages:
   run_exports: {}
   size: 87465371
   timestamp: 1796507007448
-- conda: https://prefix.dev/conda-forge/osx-64/lefthook-2.2.4-h3216ee2_0.conda
-  sha256: 2cc318f37f0fbfbda2d7666a62255c3402fef91cb2d4674c606b60fd876d5a9a
-  md5: e507694abe34a66eec1d34611f5b51ab
+- conda: https://prefix.dev/conda-forge/osx-64/lefthook-2.3.2-h3216ee2_0.conda
+  sha256: 2ba5e16bc3c4250597a9e28cdfdb70b8881f9390926dccc97da5ae48cf1b0f94
+  md5: 555016998b0930cdce0c25ad8573baa0
   depends:
   - __osx >=13.0
   license: MIT
   license_family: MIT
   run_exports: {}
-  size: 5515313
-  timestamp: 1795721244222
+  size: 5561644
+  timestamp: 1796691058375
 - conda: https://prefix.dev/conda-forge/osx-64/libabseil-20260817.0-cxx17_h76dead1_2.conda
   sha256: ee99f9a97d9c41a17f0aee5ec0454091d3a36f7a333fbc996b7a0ccc07eab4b8
   md5: 1b7f879d65ef3f7a719e4cd723483b15
@@ -17371,16 +17371,16 @@ packages:
   run_exports: {}
   size: 80874825
   timestamp: 1796504373406
-- conda: https://prefix.dev/conda-forge/osx-arm64/lefthook-2.2.4-h2ef8fd1_0.conda
-  sha256: 957545aa75e4d9e18ee1d7cdb66c794024cb621e8d1c82b660ad30d9638d53fd
-  md5: 4a42feb19a8ff56b6b3fc4d2fe8002fd
+- conda: https://prefix.dev/conda-forge/osx-arm64/lefthook-2.3.2-h2ef8fd1_0.conda
+  sha256: c807f2b949a66f37413d04df8c9d998baf0de1c5076d373f14228a49173617b5
+  md5: 82abecef44b195955c7324d182284b9e
   depends:
   - __osx >=13.0
   license: MIT
   license_family: MIT
   run_exports: {}
-  size: 4936239
-  timestamp: 1795721213972
+  size: 4996398
+  timestamp: 1796691020314
 - conda: https://prefix.dev/conda-forge/osx-arm64/libabseil-20260817.0-cxx17_h08226d7_2.conda
   sha256: 38aa78938c0d4e19a6fdab2b808b9a5ccc4f22902e93a4cf5d8b516fd21bdb17
   md5: 3099ca3278f83bc2de6a4e5b2f15b231
@@ -19200,14 +19200,14 @@ packages:
     - icu >=79.1,<80.0a0
   size: 16937940
   timestamp: 1792691544982
-- conda: https://prefix.dev/conda-forge/win-64/lefthook-2.2.4-h11686cb_0.conda
-  sha256: e56c900ce0dc60ffa1b0a35bc4eb87407f8084472ae43500ebc6c978dbe5d516
-  md5: bb69ae2f25d96d3f0c2009d05d7490ab
+- conda: https://prefix.dev/conda-forge/win-64/lefthook-2.3.2-h11686cb_0.conda
+  sha256: 14165f363d440f7be205050671b6d43f4f0396a5105d5550baca8368c59464b8
+  md5: dccb672bab8278167904079792b53cdb
   license: MIT
   license_family: MIT
   run_exports: {}
-  size: 5433242
-  timestamp: 1795721167522
+  size: 5486546
+  timestamp: 1796691003279
 - conda: https://prefix.dev/conda-forge/win-64/libabseil-20260817.0-cxx17_h45f70d9_2.conda
   sha256: 8b3476258cd86d111cc0f24b47f10235a461234addf70fd2c1b06a0ec43d48a4
   md5: 12909394d22dc8facb192795b7e84616
