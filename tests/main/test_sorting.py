@@ -5,7 +5,8 @@ import pytest
 
 from array_api_extra import argpartition, partition
 from array_api_extra._lib._backends import Backend
-from array_api_extra._lib._typing import Array, ArrayNamespace
+from array_api_extra._lib._compat import device as get_device
+from array_api_extra._lib._typing import Array, ArrayNamespace, Device
 from array_api_extra.testing import lazy_xp_function
 
 lazy_xp_function(argpartition)
@@ -96,6 +97,11 @@ class TestPartition:
     def test_input_validation(self, xp: ArrayNamespace):
         self._test_input_validation(xp)
 
+    @pytest.mark.skip_xp_backend(Backend.TORCH, reason="materialize 'meta' device")
+    def test_device(self, xp: ArrayNamespace, device: Device):
+        x = xp.asarray([3, 1, 2, 5, 4], device=device)
+        assert get_device(partition(x, 2)) == device
+
 
 @pytest.mark.xfail_xp_backend(Backend.SPARSE, reason="no argsort")
 class TestArgpartition(TestPartition):
@@ -152,3 +158,9 @@ class TestArgpartition(TestPartition):
     @override
     def test_input_validation(self, xp: ArrayNamespace):
         self._test_input_validation(xp)
+
+    @pytest.mark.skip_xp_backend(Backend.TORCH, reason="materialize 'meta' device")
+    @override
+    def test_device(self, xp: ArrayNamespace, device: Device):
+        x = xp.asarray([3, 1, 2, 5, 4], device=device)
+        assert get_device(argpartition(x, 2)) == device

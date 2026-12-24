@@ -75,7 +75,7 @@ def partition(
             a = xp.transpose(a, axis, -1)
 
         out = xp.empty_like(a)
-        ranks = xp.arange(a.shape[-1]).expand_as(a)
+        ranks = xp.arange(a.shape[-1], device=_compat.device(a)).expand_as(a)
 
         split_value, indices = xp.kthvalue(a, kth + 1, keepdim=True)
         del indices  # indices won't be used => del ASAP to reduce peak memory usage
@@ -175,7 +175,7 @@ def argpartition(
         if not (axis == -1 or axis == a.ndim - 1):
             a = xp.transpose(a, axis, -1)
 
-        ranks = xp.arange(a.shape[-1]).expand_as(a)
+        ranks = xp.arange(a.shape[-1], device=_compat.device(a)).expand_as(a)
         out = xp.empty_like(ranks)
 
         split_value, indices = xp.kthvalue(a, kth + 1, keepdim=True)
