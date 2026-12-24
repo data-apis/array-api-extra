@@ -1,10 +1,30 @@
 """Delegation layer for sorting functions."""
 
+from collections.abc import Iterator
+
 from . import _agnostic
 from ._lib import _compat, _helpers
 from ._lib._typing import Array, ArrayNamespace
 
 __all__ = ["argpartition", "partition"]
+
+
+def _torch_partition_masks(
+    a: Array, split_value: Array, /, *, xp: ArrayNamespace
+) -> Iterator[Array]:  # numpydoc ignore=PR01,RT01
+    """Yield masks in order, without holding three full-size masks at once."""
+    if xp.isdtype(a.dtype, "real floating"):
+        nan = xp.isnan(a)
+        split_nan = xp.isnan(split_value)
+        # kthvalue and sort put all NaNs at the end.
+        yield (a < split_value) | (~nan & split_nan)
+        yield (a == split_value) | (nan & split_nan)
+        yield (a > split_value) | (nan & ~split_nan)
+    else:
+        # Keep the original direct-comparison path for non-floating values.
+        yield a < split_value
+        yield a == split_value
+        yield a > split_value
 
 
 def partition(
@@ -79,21 +99,22 @@ def partition(
 
         split_value, indices = xp.kthvalue(a, kth + 1, keepdim=True)
         del indices  # indices won't be used => del ASAP to reduce peak memory usage
+        masks = _torch_partition_masks(a, split_value, xp=xp)
 
         # fill the left-side of the partition
-        mask_src = a < split_value
+        mask_src = next(masks)
         n_left = mask_src.sum(dim=-1, keepdim=True)
         mask_dest = ranks < n_left
         out[mask_dest] = a[mask_src]
 
         # fill the middle of the partition
-        mask_src = a == split_value
+        mask_src = next(masks)
         n_left += mask_src.sum(dim=-1, keepdim=True)
         mask_dest ^= ranks < n_left
         out[mask_dest] = a[mask_src]
 
         # fill the right-side of the partition
-        mask_src = a > split_value
+        mask_src = next(masks)
         mask_dest = ranks >= n_left
         out[mask_dest] = a[mask_src]
 
@@ -180,18 +201,19 @@ def argpartition(
 
         split_value, indices = xp.kthvalue(a, kth + 1, keepdim=True)
         del indices  # indices won't be used => del ASAP to reduce peak memory usage
+        masks = _torch_partition_masks(a, split_value, xp=xp)
 
-        mask_src = a < split_value
+        mask_src = next(masks)
         n_left = mask_src.sum(dim=-1, keepdim=True)
         mask_dest = ranks < n_left
         out[mask_dest] = ranks[mask_src]
 
-        mask_src = a == split_value
+        mask_src = next(masks)
         n_left += mask_src.sum(dim=-1, keepdim=True)
         mask_dest ^= ranks < n_left
         out[mask_dest] = ranks[mask_src]
 
-        mask_src = a > split_value
+        mask_src = next(masks)
         mask_dest = ranks >= n_left
         out[mask_dest] = ranks[mask_src]
 

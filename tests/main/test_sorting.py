@@ -152,3 +152,44 @@ class TestArgpartition(TestPartition):
     @override
     def test_input_validation(self, xp: ArrayNamespace):
         self._test_input_validation(xp)
+
+
+@pytest.mark.parametrize("name", ["partition", "argpartition"])
+@pytest.mark.parametrize("axis", [None, 0, 1, -1])
+@pytest.mark.parametrize("kth", [1, 2])
+def test_torch_partition_nan(name, axis, kth):
+    torch = pytest.importorskip("torch")
+    data = np.array(
+        [[np.nan, 2.0, 3.0], [1.0, np.nan, np.inf], [np.nan, np.nan, np.nan]]
+    )
+    source = torch.as_tensor(data)
+    if axis is None:
+        expected = np.partition(data, kth, axis=None)
+        flat = data.ravel()
+        target_axis = 0
+    else:
+        expected = np.partition(data, kth, axis=axis)
+        flat = data
+        target_axis = axis
+    if name == "partition":
+        output = partition(source, kth, axis=axis).numpy()
+    else:
+        indices = argpartition(source, kth, axis=axis).numpy()
+        np.testing.assert_array_equal(
+            np.sort(indices, axis=target_axis),
+            np.broadcast_to(
+                np.arange(flat.shape[target_axis]).reshape(
+                    tuple(
+                        flat.shape[target_axis] if d == target_axis % flat.ndim else 1
+                        for d in range(flat.ndim)
+                    )
+                ),
+                flat.shape,
+            ),
+        )
+        output = np.take_along_axis(flat, indices, axis=target_axis)
+    actual = np.sort(output, axis=target_axis)
+    np.testing.assert_array_equal(actual, np.sort(expected, axis=target_axis))
+    np.testing.assert_array_equal(
+        np.take(output, kth, axis=target_axis), np.take(expected, kth, axis=target_axis)
+    )
