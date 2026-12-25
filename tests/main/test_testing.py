@@ -20,6 +20,7 @@ from array_api_extra.testing import (
     assert_less,
     lazy_xp_function,
     patch_lazy_xp_functions,
+    yield_namespace_device_dtype_combinations,
 )
 from array_api_extra.testing._testing import _as_numpy_array
 
@@ -685,3 +686,24 @@ def test_import_dependencies():
 
     assert "numpy" not in sys.modules
     assert "pytest" not in sys.modules
+
+
+@pytest.mark.parametrize(
+    ("array_namespace", "device_name", "dtype_name"),
+    list(yield_namespace_device_dtype_combinations()),
+)
+def test_yield_namespace_device_dtype_combinations(
+    array_namespace: str, device_name: str | None, dtype_name: str | None
+):
+    allowed_names = ("torch", "dpnp", "array_api_strict", "cupy", "numpy")
+    assert array_namespace in allowed_names
+    if dtype_name is not None:
+        assert "float" in dtype_name
+    if array_namespace == "torch":
+        assert device_name in ("cpu", "cuda", "xpu", "mps")
+    elif array_namespace == "dpnp":
+        assert device_name in ("cpu", "gpu")
+    elif array_namespace == "array_api_strict":
+        assert device_name in ("device1", "CPU_DEVICE")
+    elif not isinstance(device_name, str):
+        assert device_name is None
