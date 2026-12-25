@@ -17,7 +17,7 @@ from array_api_extra._lib._typing import (
     Device,
     SetIndex,
 )
-from array_api_extra.testing import assert_equal, lazy_xp_function
+from array_api_extra.testing import assert_close, assert_equal, lazy_xp_function
 
 pytestmark = [
     pytest.mark.skip_xp_backend(
@@ -150,6 +150,40 @@ def test_update_ops(
         z = at_op(x, idx, op, y, copy=copy)
         assert isinstance(z, type(x))
         assert_equal(z, xp.asarray(expect))
+
+
+@pytest.mark.parametrize("dtype_name", ["complex64", "complex128"])
+@pytest.mark.parametrize("copy", [False, True, None])
+@pytest.mark.parametrize("bool_mask", [False, True])
+@pytest.mark.parametrize(
+    ("op", "y", "expect"),
+    [
+        (_AtOp.SET, 1 + 1j, [1 + 2j, 1 + 1j, 1 + 1j]),
+        (_AtOp.ADD, 1 + 1j, [1 + 2j, 4 + 5j, 6 - 5j]),
+        (_AtOp.SUBTRACT, 1 + 1j, [1 + 2j, 2 + 3j, 4 - 7j]),
+        (_AtOp.MULTIPLY, 1 + 1j, [1 + 2j, -1 + 7j, 11 - 1j]),
+        (_AtOp.DIVIDE, 1 + 1j, [1 + 2j, 3.5 + 0.5j, -0.5 - 5.5j]),
+        (_AtOp.POWER, 2, [1 + 2j, -7 + 24j, -11 - 60j]),
+    ],
+)
+def test_update_ops_complex(
+    xp: ArrayNamespace,
+    dtype_name: str,
+    copy: bool | None,
+    bool_mask: bool,
+    op: _AtOp,
+    y: complex,
+    expect: list[complex],
+):
+    # min and max are not defined on complex arrays by the Array API standard.
+    dtype = getattr(xp, dtype_name)
+    x = xp.asarray([1 + 2j, 3 + 4j, 5 - 6j], dtype=dtype)
+    idx = xp.asarray([False, True, True]) if bool_mask else slice(1, None)
+
+    with assert_copy(x, copy):
+        z = at_op(x, idx, op, y, copy=copy)
+        assert isinstance(z, type(x))
+        assert_close(z, xp.asarray(expect, dtype=dtype))
 
 
 @pytest.mark.parametrize("op", list(_AtOp))
