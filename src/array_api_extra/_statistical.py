@@ -368,6 +368,7 @@ def nanmean(
         or _compat.is_jax_namespace(xp)
         or (
             _compat.is_torch_namespace(xp)
+            and not xp.isdtype(a.dtype, "integral")
             and (  # https://github.com/pytorch/pytorch/issues/71472
                 xp.isdtype(a.dtype, "real floating")
                 or getattr(_compat.device(a), "type", None) != "cpu"

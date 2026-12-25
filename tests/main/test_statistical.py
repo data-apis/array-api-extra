@@ -285,6 +285,12 @@ class TestCov:
 
 
 class TestNanMin:
+    @pytest.mark.parametrize("dtype", ["int32", "uint8"])
+    def test_integer_input(self, dtype: str, xp: ArrayNamespace):
+        a = xp.asarray([[1, 2], [8, 3]], dtype=getattr(xp, dtype))
+        res = nanmin(a, axis=1, xp=xp)
+        assert_equal(res, xp.asarray([1, 3], dtype=a.dtype))
+
     def test_simple(self, xp: ArrayNamespace):
         a = xp.asarray([[1, 2], [3, xp.nan]])
 
@@ -366,6 +372,12 @@ class TestNanMin:
 
 
 class TestNanMax:
+    @pytest.mark.parametrize("dtype", ["int32", "uint8"])
+    def test_integer_input(self, dtype: str, xp: ArrayNamespace):
+        a = xp.asarray([[1, 2], [8, 3]], dtype=getattr(xp, dtype))
+        res = nanmax(a, axis=1, xp=xp)
+        assert_equal(res, xp.asarray([2, 8], dtype=a.dtype))
+
     def test_simple(self, xp: ArrayNamespace):
         a = xp.asarray([[5, 3], [6, xp.nan]])
 
@@ -527,6 +539,12 @@ class TestNanSum:
 
 
 class TestNanMean:
+    @pytest.mark.parametrize("dtype", ["int32", "uint8"])
+    def test_integer_input(self, dtype: str, xp: ArrayNamespace):
+        a = xp.asarray([[1, 2], [8, 3]], dtype=getattr(xp, dtype))
+        res = nanmean(a, axis=1, xp=xp)
+        assert_close(res, xp.asarray([1.5, 5.5]))
+
     def test_simple(self, xp: ArrayNamespace):
         a = xp.asarray([[1.0, 2.0], [3.0, xp.nan]])
 
