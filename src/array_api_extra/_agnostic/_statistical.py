@@ -6,7 +6,7 @@ import warnings
 
 from .._lib import _compat, _helpers
 from .._lib._typing import Array, ArrayNamespace
-from . import _manipulation
+from . import _inspection, _manipulation
 
 __all__ = ["cov", "nanmax", "nanmean", "nanmin", "nansum"]
 
@@ -118,6 +118,9 @@ def nanmin(  # numpydoc ignore=PR01,RT01
     xp: ArrayNamespace,
 ) -> Array:
     """See docstring in `array_api_extra._statistical`."""
+    if xp.isdtype(a.dtype, "integral"):
+        return xp.min(a, axis=axis)
+
     mask = xp.isnan(a)
     x = xp.min(xp.where(mask, xp.full_like(a, +xp.inf), a), axis=axis)
     # Replace Infs from all NaN slices with NaN again
@@ -135,6 +138,9 @@ def nanmax(  # numpydoc ignore=PR01,RT01
     xp: ArrayNamespace,
 ) -> Array:
     """See docstring in `array_api_extra._statistical`."""
+    if xp.isdtype(a.dtype, "integral"):
+        return xp.max(a, axis=axis)
+
     mask = xp.isnan(a)
     x = xp.max(xp.where(mask, xp.full_like(a, -xp.inf), a), axis=axis)
     # Replace Infs from all NaN slices with NaN again
@@ -164,6 +170,10 @@ def nanmean(  # numpydoc ignore=PR01,RT01
     xp: ArrayNamespace,
 ) -> Array:
     """See docstring in `array_api_extra._statistical`."""
+    if xp.isdtype(a.dtype, "integral"):
+        dtype = _inspection.default_dtype(xp, device=_compat.device(a))
+        return xp.mean(xp.astype(a, dtype), axis=axis)
+
     mask = xp.isnan(a)
     sum_ = nansum(a, axis=axis, xp=xp)
     count = xp.sum(xp.where(mask, xp.zeros_like(a), xp.ones_like(a)), axis=axis)
