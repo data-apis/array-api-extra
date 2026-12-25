@@ -118,9 +118,13 @@ def tril_indices(
         _compat.is_numpy_namespace(xp)
         or _compat.is_cupy_namespace(xp)
         or _compat.is_jax_namespace(xp)
-        or _compat.is_dask_namespace(xp)
     ):
         return xp.tril_indices(n, k=offset, m=m)
+    if _compat.is_dask_namespace(xp):
+        # The size depends only on the arguments, so build it eagerly for a known shape.
+        import numpy as np
+
+        return tuple(xp.asarray(idx) for idx in np.tril_indices(n, k=offset, m=m))
     if _compat.is_torch_namespace(xp):
         # `torch.tril_indices` returns a 2xN tensor, not a tuple, and
         # takes (row, col) rather than (n, *, m=None).
@@ -190,9 +194,13 @@ def triu_indices(
         _compat.is_numpy_namespace(xp)
         or _compat.is_cupy_namespace(xp)
         or _compat.is_jax_namespace(xp)
-        or _compat.is_dask_namespace(xp)
     ):
         return xp.triu_indices(n, k=offset, m=m)
+    if _compat.is_dask_namespace(xp):
+        # The size depends only on the arguments, so build it eagerly for a known shape.
+        import numpy as np
+
+        return tuple(xp.asarray(idx) for idx in np.triu_indices(n, k=offset, m=m))
     if _compat.is_torch_namespace(xp):
         cols = n if m is None else m
         idx = xp.triu_indices(n, cols, offset=offset, device=device)
