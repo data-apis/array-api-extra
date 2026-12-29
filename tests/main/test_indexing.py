@@ -114,6 +114,21 @@ class TestTriIndices:
         rows, cols = xpx_fn(4, xp=xp)
         assert_equal(a_xp[rows, cols], xp.asarray(a[np_fn(4)]))
 
+    @pytest.mark.parametrize("use_device", [False, True])
+    def test_known_shape(
+        self,
+        xp: ArrayNamespace,
+        xpx_fn: Callable[..., tuple[Array, Array]],
+        np_fn: Callable[..., tuple[Array, Array]],
+        use_device: bool,  # pytest param
+    ):
+        device = get_device(xp.empty(0)) if use_device else None
+        rows, cols = xpx_fn(4, offset=1, device=device, xp=xp)
+        ref_rows, ref_cols = np_fn(4, k=1)
+        assert rows.shape == cols.shape == ref_rows.shape
+        assert_equal(rows, xp.asarray(ref_rows))
+        assert_equal(cols, xp.asarray(ref_cols))
+
     def test_validation(
         self,
         xp: ArrayNamespace,
