@@ -271,7 +271,7 @@ def nan_to_num(  # numpydoc ignore=PR01,RT01
             xp,
         )
 
-    if xp.isdtype(x.dtype, "numeric"):
+    if xp.isdtype(x.dtype, "real floating"):
         return perform_replacements(x, fill_value, xp)
 
     return x

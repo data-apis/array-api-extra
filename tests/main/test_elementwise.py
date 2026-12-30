@@ -463,6 +463,12 @@ class TestNanToNum:
         a = xp.asarray([True])
         assert_equal(nan_to_num(a, xp=xp), a)
 
+    @pytest.mark.parametrize("dtype", ["int16", "uint8"])
+    def test_integral(self, xp: ArrayNamespace, dtype: str) -> None:
+        a = xp.asarray([0, 1, 127], dtype=getattr(xp, dtype))
+        assert_equal(nan_to_num(a, xp=xp), a)
+        assert_equal(nan_to_num(a, fill_value=-1.5, xp=xp), a)
+
     def test_scalar_pos_inf(self, xp: ArrayNamespace, infinity: float) -> None:
         a = xp.inf
         assert_equal(nan_to_num(a, xp=xp), xp.asarray(infinity))
