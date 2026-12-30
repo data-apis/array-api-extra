@@ -30,6 +30,15 @@ class TestKron:
         assert_equal(kron(a, b), k)
         assert_equal(kron(b, a), k)
 
+    def test_complex(self, xp: ArrayNamespace):
+        x = xp.asarray([[1 + 2j, -2 + 1j]], dtype=xp.complex64)
+        y = xp.asarray([[3 - 1j], [2 + 3j]], dtype=xp.complex64)
+        expected = xp.asarray(
+            [[5 + 5j, -5 + 5j], [-4 + 7j, -7 - 4j]], dtype=xp.complex64
+        )
+
+        assert_equal(kron(x, y), expected)
+
     def test_kron_smoke(self, xp: ArrayNamespace):
         a = xp.ones((3, 3))
         b = xp.ones((3, 3))
