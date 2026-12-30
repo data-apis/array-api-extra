@@ -5,7 +5,10 @@ from __future__ import annotations
 import functools
 import io
 import math
+import os
 import pickle
+import sys
+import threading
 import types
 import typing
 import warnings
@@ -17,6 +20,11 @@ from typing import (
     ParamSpec,
     TypeVar,
 )
+
+import array_api_compat
+import scipy
+import scipy.sparse as sp
+from array_api_compat import numpy as np_compat
 
 from . import _compat
 from ._typing import Array, ArrayNamespace, TypeIs, override
@@ -30,6 +38,7 @@ __all__ = [
     "capabilities",
     "deprecated",
     "eager_shape",
+    "get_namespace_and_device",
     "in1d",
     "is_jax_jit_enabled",
     "is_mparray_namespace",
@@ -614,3 +623,439 @@ def is_jax_jit_enabled(xp: ArrayNamespace) -> bool:  # numpydoc ignore=PR01,RT01
 def is_mparray_namespace(xp: ArrayNamespace) -> bool:  # numpydoc ignore=PR01,RT01
     """Return True if the argument is the MPArray namespace."""
     return xp.__name__ == "mparray"
+
+
+REMOVE_TYPES_DEFAULT = (
+    str,
+    list,
+    tuple,
+)
+
+
+_threadlocal = threading.local()
+
+
+_global_config = {
+    "assume_finite": bool(os.environ.get("SKLEARN_ASSUME_FINITE", False)),
+    "working_memory": int(os.environ.get("SKLEARN_WORKING_MEMORY", 1024)),
+    "print_changed_only": True,
+    "display": "diagram",
+    "pairwise_dist_chunk_size": int(
+        os.environ.get("SKLEARN_PAIRWISE_DIST_CHUNK_SIZE", 256)
+    ),
+    "enable_cython_pairwise_dist": True,
+    "array_api_dispatch": False,
+    "transform_output": "default",
+    "enable_metadata_routing": False,
+    "enable_metadata_auto_requests": True,
+    "skip_parameter_validation": False,
+    "sparse_interface": "spmatrix",
+}
+
+
+def _get_threadlocal_config():
+    """Get a threadlocal **mutable** configuration. If the configuration
+    does not exist, copy the default global configuration."""
+    if not hasattr(_threadlocal, "global_config"):
+        _threadlocal.global_config = _global_config.copy()
+    return _threadlocal.global_config
+
+
+def get_config():
+    """Retrieve the current scikit-learn configuration.
+
+    This reflects the effective global configurations as established by default upon
+    library import, or modified via :func:`set_config` or :func:`config_context`.
+
+    Returns
+    -------
+    config : dict
+        Keys are parameter names that can be passed to :func:`set_config`.
+
+    See Also
+    --------
+    config_context : Context manager for global scikit-learn configuration.
+    set_config : Set global scikit-learn configuration.
+
+    Examples
+    --------
+    >>> import sklearn
+    >>> config = sklearn.get_config()
+    >>> config.keys()
+    dict_keys([...])
+    """
+    # If scikit-learn has already been imported by the caller, defer to its
+    # (threadlocal) configuration so that ``sklearn.config_context`` and
+    # ``sklearn.set_config`` (e.g., ``array_api_dispatch=True``) are honored.
+    # We intentionally do not import sklearn ourselves to avoid adding a
+    # hard dependency.
+    sklearn = sys.modules.get("sklearn")
+    if sklearn is not None and hasattr(sklearn, "get_config"):
+        return sklearn.get_config()
+    # Return a copy of the threadlocal configuration so that users will
+    # not be able to modify the configuration with the returned dict.
+    return _get_threadlocal_config().copy()
+
+
+def _check_array_api_dispatch(array_api_dispatch):
+    """Checks that array API support is functional.
+
+    In particular scipy needs to be recent enough and the environment variable
+    needs to be set: SCIPY_ARRAY_API=1.
+    """
+    if not array_api_dispatch:
+        return
+
+    min_scipy_version = (1, 14)
+    scipy_version = tuple(
+        int(part) for part in scipy.__version__.split(".")[:2] if part.isdigit()
+    )
+    if scipy_version < min_scipy_version:
+        raise ImportError(
+            f"SciPy must be {'.'.join(map(str, min_scipy_version))} or newer"
+            f" (found {scipy.__version__}) to dispatch array using"
+            " the array API specification"
+        )
+
+    if os.environ.get("SCIPY_ARRAY_API") != "1":
+        raise RuntimeError(
+            "Array API support was enabled but scipy's own support is "
+            "not enabled. Please set the SCIPY_ARRAY_API=1 environment variable "
+            "before importing scipy. More details at: "
+            "https://docs.scipy.org/doc/scipy/dev/api-dev/array_api.html"
+        )
+
+
+def _unwrap_memoryviewslices(*arrays):
+    # Since _cyutility._memoryviewslice is an implementation detail of the
+    # Cython runtime, we would rather not introduce a possibly brittle
+    # import statement to run `isinstance`-based filtering, hence the
+    # attribute-based type inspection.
+    unwrapped = []
+    for a in arrays:
+        a_type = type(a)
+        if (
+            a_type.__module__ == "_cyutility"
+            and a_type.__name__ == "_memoryviewslice"
+            and hasattr(a, "base")
+        ):
+            a = a.base
+        unwrapped.append(a)
+    return unwrapped
+
+
+def _single_array_device(array):
+    """Hardware device where the array data resides on."""
+    if (
+        not hasattr(array, "device")
+        # When array API dispatch is disabled, we expect the scikit-learn code
+        # to use np.asarray so that the resulting NumPy array will implicitly use the
+        # CPU. In this case, scikit-learn should stay as device neutral as possible,
+        # hence the use of `device=None` which is accepted by all libraries, before
+        # and after the expected conversion to NumPy via np.asarray.
+        or not get_config()["array_api_dispatch"]
+    ):
+        return None
+    return array.device
+
+
+
+def array_device(*array_list, remove_none=True, remove_types=REMOVE_TYPES_DEFAULT):
+    """Hardware device where the array data resides on.
+
+    If the hardware device is not the same for all arrays, an error is raised.
+
+    Parameters
+    ----------
+    *array_list : arrays
+        List of array instances from NumPy or an array API compatible library.
+
+    remove_none : bool, default=True
+        Whether to ignore None objects passed in array_list.
+
+    remove_types : tuple or list, default=(str, list, tuple)
+        Types to ignore in array_list.
+
+    Returns
+    -------
+    out : device
+        `device` object (see the "Device Support" section of the array API spec).
+    """
+    array_list = _remove_non_arrays(
+        *array_list, remove_none=remove_none, remove_types=remove_types
+    )
+
+    if not array_list:
+        return None
+
+    device = _single_array_device(array_list[0])
+
+    # Note: here we cannot simply use a Python `set` as it requires
+    # hashable members which is not guaranteed for Array API device
+    # objects. In particular, CuPy devices are not hashable at the
+    # time of writing.
+    for array in array_list[1:]:
+        device_other = _single_array_device(array)
+        if device != device_other:
+            raise ValueError(
+                f"Input arrays use different devices: {device}, {device_other}"
+            )
+
+    return device
+
+
+def is_pyarrow_data(X):
+    """Return True if the X is a pyarrow Table, RecordBatch, Array or ChunkedArray.
+
+    Parameters
+    ----------
+    X : {array-like, dataframe}
+        The array-like or dataframe object to check.
+
+    Returns
+    -------
+    bool
+        True if the X is a pyarrow Table, RecordBatch, Array or ChunkedArray,
+        False otherwise.
+    """
+    try:
+        pa = sys.modules["pyarrow"]
+    except KeyError:
+        return False
+    return isinstance(X, (pa.Table, pa.RecordBatch, pa.Array, pa.ChunkedArray))
+
+
+def is_polars_df_or_series(X):
+    """Return True if the X is a polars dataframe or series.
+
+    Parameters
+    ----------
+    X : {array-like, dataframe}
+        The array-like or dataframe object to check.
+
+    Returns
+    -------
+    bool
+        True if the X is a polars dataframe or series, False otherwise.
+    """
+    try:
+        pl = sys.modules["polars"]
+    except KeyError:
+        return False
+    return isinstance(X, (pl.DataFrame, pl.Series))
+
+
+def is_pandas_df_or_series(X):
+    """Return True if the X is a pandas dataframe or series.
+
+    Parameters
+    ----------
+    X : {array-like, dataframe}
+        The array-like or dataframe object to check.
+
+    Returns
+    -------
+    bool
+        True if the X is a pandas dataframe or series, False otherwise.
+    """
+    try:
+        pd = sys.modules["pandas"]
+    except KeyError:
+        return False
+    return isinstance(X, (pd.DataFrame, pd.Series))
+
+
+def is_df_or_series(X):
+    """Return True if the X is a dataframe or series.
+
+    Parameters
+    ----------
+    X : {array-like, dataframe}
+        The array-like or dataframe object to check.
+
+    Returns
+    -------
+    bool
+        True if the X is a dataframe or series, False otherwise.
+    """
+    return is_pandas_df_or_series(X) or is_polars_df_or_series(X) or is_pyarrow_data(X)
+
+
+
+def _remove_non_arrays(*arrays, remove_none=True, remove_types=REMOVE_TYPES_DEFAULT):
+    """Filter arrays to exclude None and/or specific types.
+
+    Sparse arrays are always filtered out.
+
+    Parameters
+    ----------
+    *arrays : array objects
+        Array objects.
+
+    remove_none : bool, default=True
+        Whether to ignore None objects passed in arrays.
+
+    remove_types : tuple or list, default=(str, list, tuple)
+        Types to ignore in the arrays.
+
+    Returns
+    -------
+    filtered_arrays : list
+        List of arrays filtered as requested. An empty list is returned if no input
+        passes the filters.
+    """
+    filtered_arrays = []
+    remove_types = tuple(remove_types)
+    for array in arrays:
+        if remove_none and array is None:
+            continue
+        if isinstance(array, remove_types):
+            continue
+        if sp.issparse(array):
+            continue
+        if is_df_or_series(array):
+            continue
+        filtered_arrays.append(array)
+
+    return filtered_arrays
+
+def get_namespace(
+    *arrays, remove_none=True, remove_types=REMOVE_TYPES_DEFAULT, xp=None
+):
+    """Get namespace of arrays.
+
+    Introspect `arrays` arguments and return their common Array API compatible
+    namespace object, if any.
+
+    Note that sparse arrays are filtered by default.
+
+    See: https://numpy.org/neps/nep-0047-array-api-standard.html
+
+    If `arrays` are regular numpy arrays, `array_api_compat.numpy` is returned instead.
+
+    Namespace support is not enabled by default. To enabled it call:
+
+      sklearn.set_config(array_api_dispatch=True)
+
+    or:
+
+      with sklearn.config_context(array_api_dispatch=True):
+          # your code here
+
+    Otherwise `array_api_compat.numpy` is
+    always returned irrespective of the fact that arrays implement the
+    `__array_namespace__` protocol or not.
+
+    Note that if no arrays pass the set filters, ``array_api_compat.numpy, False``
+    is returned.
+
+    Parameters
+    ----------
+    *arrays : array objects
+        Array objects.
+
+    remove_none : bool, default=True
+        Whether to ignore None objects passed in arrays.
+
+    remove_types : tuple or list, default=(str, list, tuple)
+        Types to ignore in the arrays.
+
+    xp : module, default=None
+        Precomputed array namespace module. When passed, typically from a caller
+        that has already performed inspection of its own inputs, skips array
+        namespace inspection.
+
+    Returns
+    -------
+    namespace : module
+        Namespace shared by array objects. If any of the `arrays` are not arrays,
+        the namespace defaults to the NumPy namespace.
+
+    is_array_api_compliant : bool
+        True if the arrays are containers that implement the array API spec (see
+        https://data-apis.org/array-api/latest/index.html).
+        Always False when array_api_dispatch=False.
+    """
+    array_api_dispatch = get_config()["array_api_dispatch"]
+    if not array_api_dispatch:
+        if xp is not None:
+            return xp, False
+        return np_compat, False
+
+    if xp is not None:
+        return xp, True
+
+    arrays = _remove_non_arrays(
+        *arrays,
+        remove_none=remove_none,
+        remove_types=remove_types,
+    )
+
+    # get_namespace can be called by helper functions that are used both in
+    # array API compatible code and non-array API Cython related code. To
+    # support the latter on NumPy inputs without raising a TypeError, we
+    # unwrap potential Cython memoryview slices here.
+    arrays = _unwrap_memoryviewslices(*arrays)
+
+    if not arrays:
+        return np_compat, False
+
+    _check_array_api_dispatch(array_api_dispatch)
+
+    namespace = array_api_compat.get_namespace(*arrays)
+    is_array_api_compliant = True
+
+    if namespace.__name__ == "array_api_strict" and hasattr(
+        namespace, "set_array_api_strict_flags"
+    ):
+        namespace.set_array_api_strict_flags(api_version="2025.12")
+
+    return namespace, is_array_api_compliant
+
+
+def get_namespace_and_device(
+    *array_list, remove_none=True, remove_types=REMOVE_TYPES_DEFAULT, xp=None
+):
+    """Combination into one single function of `get_namespace` and `device`.
+
+    Parameters
+    ----------
+    *array_list : array objects
+        Array objects.
+    remove_none : bool, default=True
+        Whether to ignore None objects passed in arrays.
+    remove_types : tuple or list, default=(str, list, tuple)
+        Types to ignore in the arrays.
+    xp : module, default=None
+        Precomputed array namespace module. When passed, typically from a caller
+        that has already performed inspection of its own inputs, skips array
+        namespace inspection.
+
+    Returns
+    -------
+    namespace : module
+        Namespace shared by array objects. If any of the `arrays` are not arrays,
+        the namespace defaults to NumPy.
+    is_array_api_compliant : bool
+        True if the arrays are containers that implement the Array API spec.
+        Always False when array_api_dispatch=False.
+    device : device
+        `device` object (see the "Device Support" section of the array API spec).
+    """
+    skip_remove_kwargs = dict(remove_none=False, remove_types=[])
+
+    array_list = _remove_non_arrays(
+        *array_list,
+        remove_none=remove_none,
+        remove_types=remove_types,
+    )
+    arrays_device = array_device(*array_list, **skip_remove_kwargs)
+
+    if xp is None:
+        xp, is_array_api = get_namespace(*array_list, **skip_remove_kwargs)
+    else:
+        xp, is_array_api = xp, True
+
+    if is_array_api:
+        return xp, is_array_api, arrays_device
+    return xp, False, arrays_device
