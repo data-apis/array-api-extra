@@ -7,6 +7,7 @@ from ._testing import (
     assert_less,
     lazy_xp_function,
     patch_lazy_xp_functions,
+    skip_or_xfail_xp_backends,
 )
 
 __all__ = [
@@ -16,4 +17,5 @@ __all__ = [
     "assert_less",
     "lazy_xp_function",
     "patch_lazy_xp_functions",
+    "skip_or_xfail_xp_backends",
 ]

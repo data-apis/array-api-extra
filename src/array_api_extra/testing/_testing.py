@@ -11,7 +11,7 @@ import typing
 import warnings
 from collections.abc import Callable, Generator, Iterator, Sequence
 from types import FunctionType, ModuleType
-from typing import Any
+from typing import Any, Literal
 
 from .._lib import _compat, _helpers
 from .._lib._typing import (
@@ -35,6 +35,7 @@ __all__ = [
     "assert_less",
     "lazy_xp_function",
     "patch_lazy_xp_functions",
+    "skip_or_xfail_xp_backends",
 ]
 
 
@@ -289,6 +290,190 @@ def lazy_xp_function(
         f._lazy_xp_function = tags  # pylint: disable=protected-access # pyright: ignore[reportFunctionMemberAccess] # pyrefly: ignore[missing-attribute]
     except AttributeError:  # @cython.vectorize
         _ufuncs_tags[f] = tags
+
+
+_DEFAULT_KNOWN_BACKENDS = frozenset(
+    {
+        "numpy",
+        "array_api_strict",
+        "torch",
+        "cupy",
+        "jax.numpy",
+        "dask.array",
+    }
+)
+
+
+def _backends_reasons_from_request(  # numpydoc ignore=PR01,RT01
+    request: pytest.FixtureRequest,
+    skip_or_xfail: Literal["skip", "xfail"],
+    *,
+    known_backends: frozenset[str],
+    cpu_only_backends: frozenset[str],
+    eager_only_backends: frozenset[str],
+    meta_backends: frozenset[str],
+) -> dict[str, str]:
+    """
+    Helper of `skip_or_xfail_xp_backends`.
+
+    Return dict of {backend to skip/xfail: top reason to skip/xfail it}.
+    """
+    markers = list(request.node.iter_markers(f"{skip_or_xfail}_xp_backends"))
+    reasons: dict[str, list[str | None]] = {b: [] for b in known_backends}
+    exclusive_kwargs = ("cpu_only", "np_only", "eager_only", "skip_meta", "exceptions")
+
+    for marker in markers:
+        invalid_kwargs = set(marker.kwargs) - {*exclusive_kwargs, "reason"}
+        if invalid_kwargs:
+            msg = f"Invalid kwargs: {invalid_kwargs}"
+            raise TypeError(msg)
+
+        exceptions = set(marker.kwargs.get("exceptions", []))
+        if invalid_exceptions := list(exceptions - known_backends):
+            msg = (
+                f"Unknown backend(s): {invalid_exceptions}; "
+                f"must be a subset of {list(known_backends)}"
+            )
+            raise ValueError(msg)
+
+        if marker.kwargs.get("np_only", False):
+            reason = marker.kwargs.get("reason") or "do not run with non-NumPy backends"
+            for backend, backend_reasons in reasons.items():
+                if backend != "numpy" and backend not in exceptions:
+                    backend_reasons.append(reason)
+
+        elif marker.kwargs.get("cpu_only", False):
+            reason = marker.kwargs.get("reason") or (
+                "no array-agnostic implementation or delegation available "
+                "for this backend and device"
+            )
+            for backend in cpu_only_backends - exceptions:
+                reasons[backend].append(reason)
+
+        elif marker.kwargs.get("eager_only", False):
+            reason = marker.kwargs.get("reason") or (
+                "eager checks not executed on lazy backends"
+            )
+            for backend in eager_only_backends - exceptions:
+                reasons[backend].append(reason)
+
+        elif marker.kwargs.get("skip_meta", False):
+            reason = marker.kwargs.get("reason") or (
+                "not compatible with the torch meta-device leak-check mode"
+            )
+            for backend in meta_backends - exceptions:
+                reasons[backend].append(reason)
+
+        if len(marker.args) > 2 or (
+            len(marker.args) == 2 and not isinstance(marker.args[1], bool | None)
+        ):
+            msg = f"Please specify only one backend per marker: {marker.args}"
+            raise ValueError(msg)
+
+        if marker.args:
+            backend = marker.args[0]
+            if backend not in known_backends:
+                msg = (
+                    f"Unknown backend: {backend}; must be one of {list(known_backends)}"
+                )
+                raise ValueError(msg)
+            for kwarg in exclusive_kwargs:
+                if kwarg in marker.kwargs:
+                    msg = f"{kwarg} is mutually exclusive with {backend}"
+                    raise ValueError(msg)
+
+            if len(marker.args) == 1:
+                reason = marker.kwargs.get("reason") or (
+                    f"do not run with array API backend: {backend}"
+                )
+                # reason overrides the ones from cpu_only, np_only, and
+                # eager_only, regardless of order of appearance of the markers.
+                reasons[backend].insert(0, reason)
+            elif marker.args[1]:
+                # condition is provided; reason is required (as in pytest's
+                # skipif/xfail)
+                reasons[backend].insert(0, marker.kwargs.get("reason"))
+
+    return {
+        backend: backend_reasons[0]  # type: ignore[misc]
+        for backend, backend_reasons in reasons.items()
+        if backend_reasons
+    }
+
+
+def skip_or_xfail_xp_backends(
+    request: pytest.FixtureRequest,
+    skip_or_xfail: Literal["skip", "xfail"],
+    *,
+    known_backends: frozenset[str] = _DEFAULT_KNOWN_BACKENDS,
+    cpu_only_backends: frozenset[str] = frozenset(),
+    eager_only_backends: frozenset[str] = frozenset(),
+    meta_backends: frozenset[str] = frozenset(),
+) -> None:
+    """
+    Skip or xfail a test based on ``skip_xp_backends``/``xfail_xp_backends`` marks.
+
+    This is meant to be called from within an ``xp`` fixture, parametrized over
+    array namespaces, *before* yielding the namespace.
+
+    Parameters
+    ----------
+    request : pytest.FixtureRequest
+        The ``request`` of the ``xp`` fixture. ``request.param`` must be the
+        array namespace module for the current test.
+    skip_or_xfail : {'skip', 'xfail'}
+        Which of the ``skip_xp_backends``/``xfail_xp_backends`` marks to process.
+    known_backends : frozenset[str], optional
+        Names (``module.__name__``) of all backends that may appear in the marks.
+    cpu_only_backends : frozenset[str], optional
+        Backends to skip/xfail when a mark has ``cpu_only=True``, e.g. those
+        running on a non-CPU device in the current test session.
+    eager_only_backends : frozenset[str], optional
+        Backends to skip/xfail when a mark has ``eager_only=True``, e.g.
+        ``{"dask.array", "jax.numpy"}``.
+    meta_backends : frozenset[str], optional
+        Backends to skip/xfail when a mark has ``skip_meta=True``.
+
+    Notes
+    -----
+    Supported marks::
+
+        @pytest.mark.skip_xp_backends(backend, *, reason=None)
+        @pytest.mark.skip_xp_backends(backend, condition, /, *, reason=...)
+        @pytest.mark.skip_xp_backends(*, cpu_only=True, exceptions=(), reason=None)
+        @pytest.mark.skip_xp_backends(*, eager_only=True, exceptions=(), reason=None)
+        @pytest.mark.skip_xp_backends(*, np_only=True, exceptions=(), reason=None)
+        @pytest.mark.skip_xp_backends(*, skip_meta=True, exceptions=(), reason=None)
+
+    and likewise for ``xfail_xp_backends``. ``backend`` is mutually exclusive with
+    the keyword-only flags; ``exceptions`` lists backends exempt from a flag.
+
+    Examples
+    --------
+    In ``conftest.py``::
+
+        @pytest.fixture(params=[numpy, array_api_strict])
+        def xp(request):
+            skip_or_xfail_xp_backends(request, "skip")
+            skip_or_xfail_xp_backends(request, "xfail")
+            yield request.param
+    """
+    import pytest
+
+    if f"{skip_or_xfail}_xp_backends" not in request.keywords:
+        return
+
+    reasons = _backends_reasons_from_request(
+        request,
+        skip_or_xfail,
+        known_backends=known_backends,
+        cpu_only_backends=cpu_only_backends,
+        eager_only_backends=eager_only_backends,
+        meta_backends=meta_backends,
+    )
+    name = request.param.__name__  # type: ignore[attr-defined]
+    if name in reasons:
+        getattr(pytest, skip_or_xfail)(reason=reasons[name])
 
 
 def patch_lazy_xp_functions(
