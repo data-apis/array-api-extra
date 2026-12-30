@@ -335,6 +335,15 @@ class TestPad:
         padded = pad(a, 2, constant_values=42)
         assert_equal(padded, xp.asarray([42, 42, 1, 2, 3, 42, 42]))
 
+    def test_complex(self, xp: ArrayNamespace):
+        a = xp.asarray([[1 + 2j, -3 + 4j], [5 - 6j, -7 - 8j]], dtype=xp.complex64)
+        padded = pad(a, ((1, 0), (1, 2)))
+        expected = xp.asarray(
+            [[0, 0, 0, 0, 0], [0, 1 + 2j, -3 + 4j, 0, 0], [0, 5 - 6j, -7 - 8j, 0, 0]],
+            dtype=xp.complex64,
+        )
+        assert_equal(padded, expected)
+
     def test_ndim(self, xp: ArrayNamespace):
         a = xp.asarray(np.reshape(np.arange(2 * 3 * 4), (2, 3, 4)))
         padded = pad(a, 2)
