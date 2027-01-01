@@ -175,7 +175,7 @@ def _apply_where(  # numpydoc ignore=PR01,RT01
         if isinstance(fill_value, int | float | complex):
             out = xp.full_like(cond, dtype=dtype, fill_value=fill_value)
         else:
-            out = xp.astype(fill_value, dtype, copy=True)
+            out = xp.astype(fill_value, dtype, copy=None)
     else:
         ncond = ~cond
         temp2 = f2(
