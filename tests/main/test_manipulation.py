@@ -16,6 +16,15 @@ lazy_xp_function(pad)
 
 
 class TestAtLeastND:
+    @pytest.mark.parametrize("dtype", ["complex64", "complex128"])
+    def test_complex(self, xp: ArrayNamespace, dtype: str):
+        x = xp.asarray([1 + 2j, -3 + 4j], dtype=getattr(xp, dtype))
+        assert_equal(atleast_nd(x, ndim=0), x)
+        assert_equal(
+            atleast_nd(x, ndim=3),
+            xp.asarray([[[1 + 2j, -3 + 4j]]], dtype=x.dtype),
+        )
+
     def test_0D(self, xp: ArrayNamespace):
         x = xp.asarray(1.0)
 
@@ -273,6 +282,15 @@ class TestBroadcastShapes:
 
 @pytest.mark.filterwarnings(r"ignore:.*removed in v1.0.0.*:DeprecationWarning")
 class TestExpandDims:
+    @pytest.mark.parametrize("dtype", ["complex64", "complex128"])
+    @pytest.mark.parametrize("axis", [(0, 2), (-4, -2), (2, 0)])
+    def test_complex(self, xp: ArrayNamespace, dtype: str, axis: tuple[int, int]):
+        a = xp.asarray([[1 + 2j, 3 - 4j], [-5 + 6j, 7 + 8j]], dtype=getattr(xp, dtype))
+        expected = xp.asarray(
+            [[[[1 + 2j, 3 - 4j]], [[-5 + 6j, 7 + 8j]]]], dtype=a.dtype
+        )
+        assert_equal(expand_dims(a, axis=axis), expected)
+
     def test_single_axis(self, xp: ArrayNamespace):
         """Trivial case where xpx.expand_dims doesn't add anything to xp.expand_dims"""
         a = xp.asarray(np.reshape(np.arange(2 * 3 * 4 * 5), (2, 3, 4, 5)))
